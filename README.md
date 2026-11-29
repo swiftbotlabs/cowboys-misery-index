@@ -4,7 +4,7 @@ How miserable has it been to be a Dallas Cowboys fan since 2000? Every NFL game 
 
 **Live:** LIVE_URL
 
-- **56 regular-season wins for every playoff win** (224 and 4, 2000-2025), fifth-worst of the 28 franchises that won a playoff game at all.
+- **56 regular-season wins for every playoff win** (224 and 4, 2000-2025), fifth-worst of all 32 franchises, and the worst of any team with a winning regular-season record.
 - **The playoff graveyard:** all 10 playoff losses, 7 by one score, 4 at home, 4 as the betting favourite; six 12-win seasons, four ended in the first playoff game. Each links to its box score.
 - **False hope, then the crash:** win-share curves of every season; 5 started 5-2 or better and ended without a playoff win.
 - **The December fade:** 55% before December, 49% after; only Denver fades more.
