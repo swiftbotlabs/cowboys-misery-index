@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cowboys Misery Index</title>
+<meta name="description" content="How miserable has it been to be a Dallas Cowboys fan since 2000? Every NFL game since 2000, measured.">
+<style>
+:root{--bg:#f6f7fb;--ink:#0d1b2e;--muted:#56627a;--card:#fff;--line:#dfe3ec;--navy:#041e42;--silver:#869397;--blue:#0a5bd6;--red:#d4313b;--amber:#c77700;--ok:#1d8a4e}
+@media (prefers-color-scheme:dark){:root{--bg:#0b111c;--ink:#eef2f8;--muted:#a1acc0;--card:#131b2a;--line:#253047;--navy:#7fb0ff;--blue:#5b9dff;--red:#ff6b73;--amber:#ffb547;--ok:#4cd38a}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:0 16px 64px}
+header{padding:40px 0 8px}
+.kicker{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.05;margin:.3em 0 .25em;letter-spacing:-.02em}
+h2{font-size:clamp(1.3rem,4.5vw,1.75rem);line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
+p{margin:.5em 0}.muted{color:var(--muted)}
+.hero{display:grid;grid-template-columns:1fr;gap:16px;margin:20px 0 8px}
+@media(min-width:640px){.hero{grid-template-columns:1.1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.gauge{display:flex;align-items:center;gap:18px}
+.big{font-size:clamp(3.4rem,14vw,5rem);font-weight:800;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat b{display:block;font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.85rem;color:var(--muted)}
+section{margin:44px 0 0}
+.chart{width:100%;overflow:visible}
+.chart text{fill:var(--muted);font-size:11px}
+.chart .lab{fill:var(--ink);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right}
+tr.dal td{background:color-mix(in srgb,var(--red) 10%,transparent);font-weight:600}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin:1px 2px 1px 0;white-space:nowrap}
+.tag.fav{border-color:var(--red);color:var(--red)}.tag.home{border-color:var(--amber);color:var(--amber)}
+a{color:var(--blue)}
+.grave{display:grid;gap:10px}
+.grave .g{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.grave .yr{font-weight:800;font-size:1.15rem}
+.grave .sc{font-weight:700;font-variant-numeric:tabular-nums;color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;color:var(--muted);margin:6px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+footer{margin-top:56px;font-size:.85rem;color:var(--muted)}
+.pill{display:inline-block;background:var(--navy);color:var(--bg);border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">Every NFL game since 2000, measured</div>
+  <h1>The Cowboys Misery Index</h1>
+  <p class="muted">America's Team wins plenty of September games. This is what happens after that.</p>
+</header>
+
+<div class="hero">
+  <div class="card">
+    <div class="gauge"><div class="big" id="mi">–</div><div><b>out of 100</b><br><span class="muted" id="mirank"></span></div></div>
+    <p class="muted" style="margin-top:12px">A misery score built from four things fans feel: how good the regular seasons looked, how little came of them,
+    how the playoff losses happened, and how often a hot start went nowhere. <a href="#index">How it's built</a>.</p>
+  </div>
+  <div class="card stats">
+    <div class="stat"><b id="s1"></b><span>regular-season wins, 2000-2025</span></div>
+    <div class="stat"><b id="s2"></b><span>playoff wins in the same 26 seasons</span></div>
+    <div class="stat"><b id="s3">0</b><span>NFC Championship games since January 1996</span></div>
+    <div class="stat"><b id="s4"></b><span>playoff losses with Dallas the betting favourite</span></div>
+  </div>
+</div>
+
+<section>
+  <h2>56 regular-season wins for every playoff win</h2>
+  <p>Regular-season wins per playoff win, 2000-2025, for every franchise with at least one playoff win. Dallas wins in the fall like a good team
+  and converts it like nobody else.</p>
+  <svg class="chart" id="c1" role="img" aria-label="Regular-season wins per playoff win by franchise"></svg>
+  <p class="muted" id="c1note"></p>
+</section>
+
+<section>
+  <h2>The playoff graveyard</h2>
+  <p>All ten Dallas playoff losses since 2000. <span id="gravesum"></span></p>
+  <div class="legend"><span><span class="tag fav">favourite</span> Dallas was favoured by the closing line</span><span><span class="tag home">home</span> at AT&amp;T Stadium / Texas Stadium</span></div>
+  <div class="grave" id="grave"></div>
+</section>
+
+<section>
+  <h2>False hope, then the crash</h2>
+  <p>Each line is one Dallas season: cumulative win share as the regular season goes on. Red: the <b id="hopen"></b> seasons that started
+  5-2 or better and still ended without a playoff win.</p>
+  <svg class="chart" id="c2" role="img" aria-label="Dallas season win curves"></svg>
+  <div class="legend"><span><i style="background:var(--red)"></i>5-2 or better, no playoff win</span><span><i style="background:var(--silver)"></i>other seasons</span></div>
+</section>
+
+<section>
+  <h2>December comes for everyone. Dallas fades more than 30 of them.</h2>
+  <p>Regular-season win percentage before December and in December/January, 2000-2025. Dots below the diagonal fade late. Dallas drops from <span id="e1"></span> to <span id="e2"></span>; only Denver falls further.</p>
+  <svg class="chart" id="c3" role="img" aria-label="Early versus late season win percentage"></svg>
+</section>
+
+<section>
+  <h2>Conference title games since 2000</h2>
+  <p>The round before the Super Bowl. <span id="conN"></span> of 32 franchises have reached one since 2000. Dallas has not, and has not since the
+  1995 season, which ended with its last Super Bowl title.</p>
+  <svg class="chart" id="c4" role="img" aria-label="Conference championship game appearances by franchise"></svg>
+</section>
+
+<section id="index">
+  <h2>The Misery Index, all 32 franchises</h2>
+  <p>Four parts, each a percentile across the 32 franchises (0 = least miserable, 100 = most), averaged:</p>
+  <p class="muted"><b>Expectation</b>: regular-season win %. <b>Payoff</b> (reversed): playoff wins + 3 per conference title game + 5 per
+  Super Bowl title. <b>Heartbreak</b>: playoff losses as the favourite + one-score playoff losses + 12-win seasons without a playoff win.
+  <b>False hope</b>: seasons that started 5-2 or better and ended without a playoff win.</p>
+  <p id="robust"></p>
+  <div class="scroll"><table id="tbl"><thead><tr><th>#</th><th>Team</th><th class="n">Index</th><th class="n">Reg %</th><th class="n">PO W-L</th><th class="n">Conf. games</th><th class="n">Titles</th><th class="n">Heartbreak</th><th class="n">False hope</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <h2>Other sports, other fanbases</h2>
+  <p>Long droughts happen everywhere. The difference is the gap between the attention and the results.</p>
+  <div class="scroll"><table><thead><tr><th>Franchise</th><th>League</th><th>Since 2000</th><th>Last final</th></tr></thead><tbody>
+    <tr class="dal"><td>Dallas Cowboys</td><td>NFL</td><td>0 conference title games</td><td>Super Bowl XXX, Jan 1996 (won)</td></tr>
+    <tr><td>Boston Red Sox</td><td>MLB</td><td>4 World Series titles (2004, 2007, 2013, 2018)</td><td>2018</td></tr>
+    <tr><td>Chicago Cubs</td><td>MLB</td><td>1 title (2016, ending a 108-year drought)</td><td>2016</td></tr>
+    <tr><td>New York Knicks</td><td>NBA</td><td>0 Finals</td><td>NBA Finals 1999</td></tr>
+    <tr><td>Toronto Maple Leafs</td><td>NHL</td><td>0 Stanley Cup Finals</td><td>1967 (won)</td></tr>
+  </tbody></table></div>
+  <p class="muted">Through the 2024-25 seasons of each league. Even the Cubs got theirs.</p>
+</section>
+
+<footer>
+  <p><b>Data.</b> Every game result, playoff round and closing point spread from <a href="https://github.com/nflverse/nfldata">nflverse/nfldata</a>
+  (<code>data/games.csv</code>, every NFL game since 1999), seasons 2000-2025; relocated franchises merged (Raiders, Chargers, Rams). Each playoff
+  loss links to its <a href="https://www.pro-football-reference.com/">Pro-Football-Reference</a> box score. Other-sport facts:
+  <a href="https://en.wikipedia.org/wiki/List_of_World_Series_champions">World Series champions</a>,
+  <a href="https://en.wikipedia.org/wiki/List_of_NBA_champions">NBA champions</a>,
+  <a href="https://en.wikipedia.org/wiki/List_of_Stanley_Cup_champions">Stanley Cup champions</a>,
+  <a href="https://en.wikipedia.org/wiki/Super_Bowl_XXX">Super Bowl XXX</a>.</p>
+  <p id="dal26"></p>
+  <p>Open source (MIT): <a href="REPO_URL">code and the analysis script</a>. Built <span id="built"></span>.</p>
+</footer>
+</main>
+<script>
+const NAMES={ARI:'Cardinals',ATL:'Falcons',BAL:'Ravens',BUF:'Bills',CAR:'Panthers',CHI:'Bears',CIN:'Bengals',CLE:'Browns',DAL:'Cowboys',DEN:'Broncos',DET:'Lions',GB:'Packers',HOU:'Texans',IND:'Colts',JAX:'Jaguars',KC:'Chiefs',LA:'Rams',LAC:'Chargers',LV:'Raiders',MIA:'Dolphins',MIN:'Vikings',NE:'Patriots',NO:'Saints',NYG:'Giants',NYJ:'Jets',PHI:'Eagles',PIT:'Steelers',SEA:'Seahawks',SF:'49ers',TB:'Buccaneers',TEN:'Titans',WAS:'Commanders'};
+const RND={WC:'Wild Card',DIV:'Divisional',CON:'Conference',SB:'Super Bowl'};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const S='http://www.w3.org/2000/svg';
+function el(p,tag,a,txt){const e=document.createElementNS(S,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function fmtDate(d){const [y,m,dd]=d.split('-');return new Date(Date.UTC(+y,+m-1,+dd)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}
+fetch('data.json').then(r=>r.json()).then(d=>{
+  const T=d.teams,D=T.DAL;
+  mi.textContent=D.misery; mirank.textContent=`#${D.misery_rank} of 32 franchises`;
+  s1.textContent=D.reg_w; s2.textContent=D.po_w; s4.textContent=D.fav_po_losses;
+  // chart 1: wins per playoff win
+  const W=Object.entries(T).filter(([t,v])=>v.po_w>0).map(([t,v])=>[t,v.reg_w/v.po_w]).sort((a,b)=>b[1]-a[1]);
+  const c1=document.getElementById('c1'),bh=18,w1=640,lw=96,h1=W.length*bh+24,mx=Math.ceil(W[0][1]/10)*10;
+  c1.setAttribute('viewBox',`0 0 ${w1} ${h1}`);
+  W.forEach(([t,v],i)=>{const y=i*bh,len=(w1-lw-50)*v/mx,dal=t==='DAL';
+    el(c1,'text',{x:lw-6,y:y+13,'text-anchor':'end',class:'lab','font-weight':dal?700:400},NAMES[t]);
+    el(c1,'rect',{x:lw,y:y+3,width:Math.max(1,len),height:bh-6,rx:3,fill:dal?css('--red'):css('--silver'),opacity:dal?1:.55});
+    el(c1,'text',{x:lw+len+5,y:y+13,class:'lab','font-weight':dal?700:400},v.toFixed(1))});
+  const none=Object.entries(T).filter(([t,v])=>v.po_w===0).map(([t])=>NAMES[t]);
+  c1note.textContent=none.length?`Not shown: ${none.join(', ')} (no playoff win since 2000, and far fewer regular-season wins).`:'';
+  // graveyard
+  const L=D.playoff_losses.slice().sort((a,b)=>b.season-a.season);
+  const one=L.filter(x=>x.margin<=8).length;
+  gravesum.textContent=`${one} of ${L.length} by one score (8 points or fewer); ${L.filter(x=>x.home).length} at home; ${L.filter(x=>x.favoured).length} as the favourite. Dallas had six 12-win seasons; four of them ended in its first playoff game.`;
+  grave.innerHTML=L.map(x=>`<div class="g"><div class="yr">${x.season}</div><div><b>${RND[x.round]}</b> vs ${NAMES[x.opp]}<br><span class="muted">${fmtDate(x.date)}</span> ${x.favoured?'<span class="tag fav">favourite</span>':''}${x.home?'<span class="tag home">home</span>':''} · <a href="https://www.pro-football-reference.com/boxscores/${x.pfr}.htm">box score</a></div><div class="sc">${x.score}</div></div>`).join('');
+  // chart 2: season curves
+  hopen.textContent=D.hope_crash;
+  const c2=document.getElementById('c2'),w2=680,h2=300,pad=36; c2.setAttribute('viewBox',`0 0 ${w2} ${h2}`);
+  const X=g=>pad+(w2-pad-50)*(g/17),Y=p=>h2-pad-(h2-pad-14)*p;
+  [0,.25,.5,.75,1].forEach(p=>{el(c2,'line',{x1:pad,x2:w2-50,y1:Y(p),y2:Y(p),stroke:css('--line')});el(c2,'text',{x:pad-6,y:Y(p)+4,'text-anchor':'end'},Math.round(p*100)+'%')});
+  [1,5,9,13,17].forEach(g=>el(c2,'text',{x:X(g),y:h2-pad+16,'text-anchor':'middle'},'G'+g));
+  el(c2,'text',{x:w2/2,y:h2-4,'text-anchor':'middle'},'game of the regular season (win share so far)');
+  const hope=new Set(D.hope_years.map(String)),labs=[];
+  Object.entries(D.seasons).sort((a,b)=>hope.has(a[0])-hope.has(b[0])).forEach(([y,s])=>{let c=0;const pts=s.curve.map((v,i)=>{c+=v;return `${X(i+1).toFixed(1)},${Y(c/(i+1)).toFixed(1)}`});
+    const h=hope.has(y);el(c2,'polyline',{points:pts.join(' '),fill:'none',stroke:h?css('--red'):css('--silver'),'stroke-width':h?2.2:1.2,opacity:h?.95:.45});
+    if(h){const last=pts[pts.length-1].split(',');labs.push([+last[0]+4,+last[1]+4,y])}});
+  labs.sort((a,b)=>a[1]-b[1]);for(let i=1;i<labs.length;i++)if(labs[i][1]-labs[i-1][1]<13)labs[i][1]=labs[i-1][1]+13;
+  labs.forEach(([x,y,t])=>el(c2,'text',{x,y,class:'lab','font-weight':700,fill:css('--red')},t));
+  // chart 3: early vs late
+  const c3=document.getElementById('c3'),w3=640,h3=380,p3=40; c3.setAttribute('viewBox',`0 0 ${w3} ${h3}`);
+  const lo=.25,hi=.8,X3=v=>p3+(w3-p3-14)*(v-lo)/(hi-lo),Y3=v=>h3-p3-(h3-p3-14)*(v-lo)/(hi-lo);
+  [.3,.4,.5,.6,.7,.8].forEach(v=>{el(c3,'line',{x1:X3(v),x2:X3(v),y1:Y3(lo),y2:Y3(hi),stroke:css('--line')});el(c3,'line',{x1:X3(lo),x2:X3(hi),y1:Y3(v),y2:Y3(v),stroke:css('--line')});
+    el(c3,'text',{x:X3(v),y:h3-p3+16,'text-anchor':'middle'},Math.round(v*100)+'%');el(c3,'text',{x:p3-6,y:Y3(v)+4,'text-anchor':'end'},Math.round(v*100)+'%')});
+  el(c3,'line',{x1:X3(lo),y1:Y3(lo),x2:X3(hi),y2:Y3(hi),stroke:css('--muted'),'stroke-dasharray':'4 4'});
+  el(c3,'text',{x:w3/2,y:h3-6,'text-anchor':'middle'},'before December →');
+  el(c3,'text',{x:12,y:h3/2,'text-anchor':'middle',transform:`rotate(-90 12 ${h3/2})`},'December & January →');
+  Object.entries(T).forEach(([t,v])=>{const dal=t==='DAL';el(c3,'circle',{cx:X3(v.early_pct),cy:Y3(v.late_pct),r:dal?7:4.5,fill:dal?css('--red'):css('--silver'),opacity:dal?1:.7});
+    if(dal||Math.abs(v.early_pct-v.late_pct)>.08)el(c3,'text',{x:X3(v.early_pct)+8,y:Y3(v.late_pct)+4,class:'lab','font-weight':dal?700:400},`${NAMES[t]}${dal?` ${Math.round(v.early_pct*100)}% → ${Math.round(v.late_pct*100)}%`:''}`)});
+  e1.textContent=Math.round(D.early_pct*100)+'%';e2.textContent=Math.round(D.late_pct*100)+'%';
+  // chart 4: conference title games
+  const C=Object.entries(T).sort((a,b)=>b[1].con-a[1].con||a[0].localeCompare(b[0]));
+  const c4=document.getElementById('c4'),cw=640,rows=Math.ceil(C.length/2),ch=rows*22+10; c4.setAttribute('viewBox',`0 0 ${cw} ${ch}`);
+  C.forEach(([t,v],i)=>{const col=i<rows?0:1,row=i%rows,x0=col*cw/2,y=row*22+6,dal=t==='DAL';
+    el(c4,'text',{x:x0+92,y:y+12,'text-anchor':'end',class:'lab','font-weight':dal?700:400,fill:dal?css('--red'):css('--ink')},NAMES[t]);
+    if(v.con===0)el(c4,'text',{x:x0+100,y:y+12,fill:dal?css('--red'):css('--muted'),'font-weight':dal?700:400},'none');
+    for(let k=0;k<v.con;k++)el(c4,'circle',{cx:x0+106+k*15,cy:y+8,r:5.5,fill:css('--navy')})});
+  conN.textContent=Object.values(T).filter(v=>v.con>0).length;
+  // table
+  const tb=document.querySelector('#tbl tbody');
+  tb.innerHTML=d.rank.map((t,i)=>{const v=T[t];return `<tr class="${t==='DAL'?'dal':''}"><td>${i+1}</td><td>${NAMES[t]}</td><td class="n">${v.misery}</td><td class="n">${(v.reg_pct*100).toFixed(1)}</td><td class="n">${v.po_w}-${v.po_l}</td><td class="n">${v.con}</td><td class="n">${v.titles}</td><td class="n">${v.fav_po_losses+v.one_score_po_losses+v.seasons12_no_po_win}</td><td class="n">${v.hope_crash}</td></tr>`}).join('');
+  robust.innerHTML=`<b>Does the ranking depend on the weights?</b> We re-ranked with every combination of weights 0.5, 1 and 2 on the four parts (${d.robust.weightings} weightings): Dallas is #1 in ${d.robust.first} of them and never lower than #${d.robust.worst}.`;
+  const n=d.dal_2026; dal26.textContent=`2026 so far: ${n.w}-${n.l}${n.t?'-'+n.t:''} (games through ${fmtDate(n.through)}, same data source). Not counted in the index until the season ends.`;
+  built.textContent=d.built;
+});
+</script>
+</body>
+</html>
