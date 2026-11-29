@@ -2,7 +2,7 @@
 
 How miserable has it been to be a Dallas Cowboys fan since 2000? Every NFL game since 2000, measured, and compared with the other 31 franchises.
 
-**Live:** LIVE_URL
+**Live:** https://apps.swiftbotlab.workers.dev/cowboys-misery/
 
 - **56 regular-season wins for every playoff win** (224 and 4, 2000-2025), fifth-worst of all 32 franchises, and the worst of any team with a winning regular-season record.
 - **The playoff graveyard:** all 10 playoff losses, 7 by one score, 4 at home, 4 as the betting favourite; six 12-win seasons, four ended in the first playoff game. Each links to its box score.
