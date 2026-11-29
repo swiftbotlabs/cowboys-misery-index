@@ -7,9 +7,10 @@ How miserable has it been to be a Dallas Cowboys fan since 2000? Every NFL game 
 - **56 regular-season wins for every playoff win** (224 and 4, 2000-2025), fifth-worst of all 32 franchises, and the worst of any team with a winning regular-season record.
 - **The playoff graveyard:** all 10 playoff losses, 7 by one score, 4 at home, 4 as the betting favourite; six 12-win seasons, four ended in the first playoff game. Each links to its box score.
 - **False hope, then the crash:** win-share curves of every season; 5 started 5-2 or better and ended without a playoff win.
+- **Blown leads** (nflverse play-by-play win probability): 36 losses after holding 80%+ for 3+ plays (13 at 90%+), 21st of 32: Dallas doesn't collapse more often than most, it collapses at the worst moments (all 13 listed with box scores).
 - **The December fade:** 55% before December, 49% after; only Denver fades more.
 - **0 conference title games** since the 1995 season; 28 of 32 franchises have reached one since 2000.
-- **The Misery Index:** four parts (expectation, payoff, heartbreak, false hope), each a percentile across all 32 franchises. Dallas is #1 (77/100); re-ranked under 81 different weightings it is #1 in 45 and never below #6.
+- **The Misery Index:** four parts (expectation, payoff, heartbreak, false hope), each a percentile across all 32 franchises. Dallas is #1 (77/100, ahead of the Packers 70 and Colts 69); re-ranked under 81 different weightings it is #1 in 56 and never below #6.
 - Other sports: Red Sox, Cubs, Knicks, Maple Leafs.
 
 ## Data
@@ -19,7 +20,9 @@ How miserable has it been to be a Dallas Cowboys fan since 2000? Every NFL game 
 
 ## Rebuild
 ```sh
+python3 blown.py            # streams nflverse play-by-play 2000-2025 (one season at a time, a few MB of RAM) -> data/blown.json
 python3 analyze.py          # downloads games.csv into data/ (not committed), writes site/data.json
+python3 build.py            # writes site/index.html: every number, table and chart is in the HTML (inline SVG), no JavaScript
 cd site && python3 -m http.server 8000
 ```
-The page is one static `index.html` + `data.json`, no build step, no tracking. MIT licence.
+No tracking, no scripts. MIT licence.

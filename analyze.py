@@ -20,13 +20,25 @@ def side(r, t):
     fav = None if sp is None or sp == 0 else (sp > 0) == h
     return us, them, fav, h
 teams = sorted({fr(r['home_team']) for r in G})
+BL = json.load(open(os.path.join(HERE, 'data', 'blown.json')))   # from blown.py: game_id -> [min home_wp, max home_wp]
+def peak(r, t):
+    v = BL.get(r['season'], {}).get(r['game_id'])
+    if not v: return None
+    # (peak, plays at >= 80%, plays at >= 90%). A lead counts only if it held for 3+ plays: single-play spikes in old pbp are noise.
+    return (v[1], v[2], v[4]) if fr(r['home_team']) == t else (1 - v[0], v[3], v[5])
 T = {}
 for t in teams:
     seasons = collections.defaultdict(lambda: {'w': 0, 'l': 0, 't': 0, 'pw': 0, 'pl': 0, 'rounds': [], 'early': [0, 0], 'late': [0, 0], 'curve': []})
-    playoff_losses = []
+    playoff_losses = []; blown = []; games_n = 0; losses_n = 0
     for r in G:
         if t not in (fr(r['home_team']), fr(r['away_team'])): continue
         s = seasons[int(r['season'])]; us, them, fav, home = side(r, t)
+        games_n += 1; pk = peak(r, t)
+        if us < them:
+            losses_n += 1
+            if pk is not None and pk[1] >= 3:
+                blown.append({'season': int(r['season']), 'type': r['game_type'], 'date': r['gameday'], 'opp': fr(r['home_team'] if not home else r['away_team']),
+                              'score': f"{us}-{them}", 'peak': round(pk[0], 3), 'p90': pk[2] >= 3, 'home': home, 'pfr': r['pfr']})
         if r['game_type'] == 'REG':
             k = 'w' if us > them else 'l' if us < them else 't'; s[k] += 1
             s['curve'].append(1 if us > them else 0.5 if us == them else 0)
@@ -55,6 +67,8 @@ for t in teams:
             'early_pct': round(ew / max(1, ew + el), 3), 'late_pct': round(lw / max(1, lw + ll), 3),
             'fav_po_losses': sum(1 for x in playoff_losses if x['favoured']), 'home_po_losses': sum(1 for x in playoff_losses if x['home']),
             'one_score_po_losses': sum(1 for x in playoff_losses if x['margin'] <= 8),
+            'games': games_n, 'losses': losses_n, 'blown80': len(blown), 'blown90': sum(1 for x in blown if x['p90']),
+            'blown_po': sum(1 for x in blown if x['type'] != 'REG'), 'blown': blown,
             'wins_per_po_win': round(reg_w / pw, 1) if pw else None, 'playoff_losses': playoff_losses,
             'seasons': {y: {k: s[k] for k in ('w', 'l', 't', 'pw', 'pl', 'rounds', 'curve')} for y, s in sorted(seasons.items())}}
 # Misery index (0-100, higher = more miserable), built only from the numbers above, each ranked across the 32 franchises:
@@ -66,7 +80,7 @@ def pct_rank(vals, t, reverse=False):
     xs = sorted(vals.values(), reverse=reverse); return xs.index(vals[t]) / (len(xs) - 1)
 E = {t: v['reg_pct'] for t, v in T.items()}
 P = {t: v['po_w'] + 3 * v['con'] + 5 * v['titles'] for t, v in T.items()}
-H = {t: v['fav_po_losses'] + v['one_score_po_losses'] + v['seasons12_no_po_win'] for t, v in T.items()}
+H = {t: v['fav_po_losses'] + v['one_score_po_losses'] + v['seasons12_no_po_win'] + v['blown90'] for t, v in T.items()}
 F = {t: v['hope_crash'] for t, v in T.items()}
 for t in T:
     parts = {'expectation': pct_rank(E, t), 'payoff': pct_rank(P, t, reverse=True), 'heartbreak': pct_rank(H, t), 'false_hope': pct_rank(F, t)}
