@@ -26,3 +26,11 @@ python3 build.py            # writes site/index.html: every number, table and ch
 cd site && python3 -m http.server 8000
 ```
 No tracking, no scripts. MIT licence.
+
+## Your Cowboys life (v3)
+
+`life.py` builds the "Your Cowboys life" card: pick the season you became a fan, and see the playoff wins, playoff exits, dead leads,
+conference title games and Super Bowls you got, next to fans of the 31 other franchises who started the same year (relocations merged).
+It is computed from `data/games.csv` and the blown-lead list in `site/data.json`. The page holds the full card for 2000 and a table for
+five start years without JavaScript; a small inline script recomputes the card for any year (2000-2025). `site/life.check.json` holds
+the Python twin's numbers for every year, which the browser test compares against.

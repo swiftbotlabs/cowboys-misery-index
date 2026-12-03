@@ -226,5 +226,8 @@ page = f'''<!doctype html>
 </body>
 </html>
 '''
+LIFE = open(os.path.join(HERE, 'site', 'life.html')).read()  # from life.py
+assert '<section>' in page
+page = page.replace('<section>', LIFE + '\n<section>', 1)  # right after the headline numbers
 open(os.path.join(HERE, 'site', 'index.html'), 'w').write(page)
 print('ok', len(page))
