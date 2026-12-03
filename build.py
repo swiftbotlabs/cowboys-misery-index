@@ -207,10 +207,10 @@ page = f'''<!doctype html>
     <tr class="dal"><td>Dallas Cowboys</td><td>NFL</td><td>0 conference title games</td><td>Super Bowl XXX, Jan 1996 (won)</td></tr>
     <tr><td>Boston Red Sox</td><td>MLB</td><td>4 World Series titles (2004, 2007, 2013, 2018)</td><td>2018</td></tr>
     <tr><td>Chicago Cubs</td><td>MLB</td><td>1 title (2016, ending a 108-year drought)</td><td>2016</td></tr>
-    <tr><td>New York Knicks</td><td>NBA</td><td>0 Finals</td><td>NBA Finals 1999</td></tr>
+    <tr><td>New York Knicks</td><td>NBA</td><td>1 title (2026, their first since 1973)</td><td>2026 (won)</td></tr>
     <tr><td>Toronto Maple Leafs</td><td>NHL</td><td>0 Stanley Cup Finals</td><td>1967 (won)</td></tr>
   </tbody></table></div>
-  <p class="muted">Through the 2024-25 seasons of each league. Even the Cubs got theirs.</p>
+  <p class="muted">Through the 2026 World Series, the 2026 NBA Finals and the 2026 Stanley Cup Final. Even the Cubs got theirs, and in June 2026 so did the Knicks.</p>
 </section>
 
 <footer>

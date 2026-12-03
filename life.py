@@ -50,8 +50,8 @@ def text(c):
         ('Playoff wins you saw', f"{c['pw']}", f"{c['pw_more']} of 31 other fanbases saw more"),
         ('Playoff exits you sat through', f"{c['pl']}", f"{c['pl_one']} of them by one score"),
         ('Leads that died', f"{c['blown']}", "games Dallas lost after an 80% win probability"),
-        ('Conference title games', f"{c['con']}", f"{c['con_o']} of 31 other fanbases got at least one"),
-        ('Super Bowls', f"{c['sb']}", f"{c['sb_o']} of 31 other fanbases got at least one"),
+        ('Conference title games', f"{c['con']}", f"{c['con_o']} of 31 other fanbases played in at least one"),
+        ('Super Bowl trips', f"{c['sb']}", f"{c['sb_o']} of 31 other fanbases reached at least one Super Bowl"),
     ]
 
 c0 = card(2000)
@@ -90,8 +90,8 @@ section = f'''<section id="life">
     [String(c.pw), c.pw_more + ' of 31 other fanbases saw more'],
     [String(c.pl), c.pl_one + ' of them by one score'],
     [String(c.blown), 'games Dallas lost after an 80% win probability'],
-    [String(c.con), c.con_o + ' of 31 other fanbases got at least one'],
-    [String(c.sb), c.sb_o + ' of 31 other fanbases got at least one']]; }}
+    [String(c.con), c.con_o + ' of 31 other fanbases played in at least one'],
+    [String(c.sb), c.sb_o + ' of 31 other fanbases reached at least one Super Bowl']]; }}
   function show() {{
     var y = +sel.value, r = rows(card(y));
     r.forEach(function (x, i) {{ document.querySelector('[data-k="' + i + '"]').textContent = x[0]; document.querySelector('[data-s="' + i + '"]').textContent = x[1]; }});
