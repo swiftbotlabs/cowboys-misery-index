@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cowboys misery metrics from nflverse/nfldata games.csv (every NFL game since 1999). Writes site/data.json. Seasons 2000-2025 are
 complete; 2026 is the season in progress (to the last played game). Franchises are merged across moves (OAK->LV, SD->LAC, STL->LA)."""
-import csv, json, collections, os, urllib.request
+import csv, json, collections, os, urllib.request, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = 'https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv'
 CSV = os.path.join(HERE, 'data', 'games.csv')
@@ -71,37 +71,139 @@ for t in teams:
             'blown_po': sum(1 for x in blown if x['type'] != 'REG'), 'blown': blown,
             'wins_per_po_win': round(reg_w / pw, 1) if pw else None, 'playoff_losses': playoff_losses,
             'seasons': {y: {k: s[k] for k in ('w', 'l', 't', 'pw', 'pl', 'rounds', 'curve')} for y, s in sorted(seasons.items())}}
+# ---- Market: preseason win totals and Super Bowl odds (data/win_totals_2000_2025.csv, from wintotals.py: PFR preseason odds pages) ----
+WT = list(csv.DictReader(open(os.path.join(HERE, 'data', 'win_totals_2000_2025.csv'))))
+regw = collections.defaultdict(float)   # (season, team) -> regular-season wins, a tie = half a win
+for r in G:
+    if r['game_type'] != 'REG': continue
+    for t in (fr(r['home_team']), fr(r['away_team'])):
+        us, them, _, _ = side(r, t); regw[(int(r['season']), t)] += 1 if us > them else .5 if us == them else 0
+by_season = collections.defaultdict(list)
+for r in WT: by_season[int(r['season'])].append(r)
+MK = {t: {'seasons': 0, 'gap': 0.0, 'under': 0, 'exp_titles': 0.0, 'top5': 0, 'rows': {}} for t in T}
+for s, rs in sorted(by_season.items()):
+    imp = {r['team']: 100 / (100 + float(r['sb_odds'])) for r in rs}; z = sum(imp.values())   # American odds -> probability, vig removed per season
+    order = sorted(imp, key=lambda t: -imp[t])
+    for r in rs:
+        t = r['team']; line = float(r['line']); w = regw[(s, t)]; m = MK[t]
+        m['seasons'] += 1; m['gap'] += line - w; m['under'] += w < line; m['exp_titles'] += imp[t] / z; m['top5'] += order.index(t) < 5
+        m['rows'][s] = {'line': line, 'w': w, 'sb_p': round(imp[t] / z, 4), 'sb_rank': order.index(t) + 1}
+for t, m in MK.items():
+    T[t]['market'] = {'seasons': m['seasons'], 'shortfall': round(m['gap'] / m['seasons'], 2), 'under': m['under'], 'exp_titles': round(m['exp_titles'], 2),
+                      'title_gap': round(m['exp_titles'] - T[t]['titles'], 2), 'top5': m['top5'],
+                      'exp_sb_rank': sorted(MK, key=lambda k: -MK[k]['exp_titles']).index(t) + 1}
+T['DAL']['market_seasons'] = MK['DAL']['rows']
+wt_cover = {'rows': len(WT), 'seasons': [min(by_season), max(by_season)], 'pfr_rows': sum(1 for r in WT if 'pro-football-reference' in r['source']),
+            'nflverse_checked': sum(1 for r in WT if r['nflverse_line'] != ''),
+            'nflverse_differ': sum(1 for r in WT if r['nflverse_line'] != '' and abs(float(r['line']) - float(r['nflverse_line'])) > .01)}
+
 # Misery index (0-100, higher = more miserable), built only from the numbers above, each ranked across the 32 franchises:
 #   expectation  = regular-season win %           (the higher, the more it hurts when nothing comes of it)
 #   payoff       = playoff wins + 3 x conference-title games + 5 x titles (the lower, the worse)
-#   heartbreak   = playoff losses as the favourite + one-score playoff losses + 12-win seasons without a playoff win
+#   heartbreak   = playoff losses as the favourite + one-score playoff losses + 12-win seasons without a playoff win + losses after 90% WP
 #   false hope   = seasons that started 5-2 or better and ended without a playoff win
+#   market letdown = average of two percentiles: wins below the preseason win total (mean per season), and Super Bowl titles the
+#                    preseason odds priced in (sum of de-vigged implied probabilities) minus titles won
 def pct_rank(vals, t, reverse=False):
     xs = sorted(vals.values(), reverse=reverse); return xs.index(vals[t]) / (len(xs) - 1)
 E = {t: v['reg_pct'] for t, v in T.items()}
 P = {t: v['po_w'] + 3 * v['con'] + 5 * v['titles'] for t, v in T.items()}
 H = {t: v['fav_po_losses'] + v['one_score_po_losses'] + v['seasons12_no_po_win'] + v['blown90'] for t, v in T.items()}
 F = {t: v['hope_crash'] for t, v in T.items()}
+MS = {t: v['market']['shortfall'] for t, v in T.items()}; MG = {t: v['market']['title_gap'] for t, v in T.items()}
 for t in T:
-    parts = {'expectation': pct_rank(E, t), 'payoff': pct_rank(P, t, reverse=True), 'heartbreak': pct_rank(H, t), 'false_hope': pct_rank(F, t)}
+    T[t]['market']['shortfall_pct'] = round(100 * pct_rank(MS, t)); T[t]['market']['title_gap_pct'] = round(100 * pct_rank(MG, t))
+    parts = {'expectation': pct_rank(E, t), 'payoff': pct_rank(P, t, reverse=True), 'heartbreak': pct_rank(H, t), 'false_hope': pct_rank(F, t),
+             'market': (pct_rank(MS, t) + pct_rank(MG, t)) / 2}
     T[t]['index_parts'] = {k: round(v * 100) for k, v in parts.items()}
-    T[t]['misery'] = round(25 * sum(parts.values()))
+    T[t]['misery'] = round(20 * sum(parts.values()))
 rank = sorted(T, key=lambda t: -T[t]['misery'])
 for i, t in enumerate(rank): T[t]['misery_rank'] = i + 1
-now = {'w': 0, 'l': 0, 't': 0, 'through': max(r['gameday'] for r in NOW) if NOW else None}
-for r in NOW:
-    if 'DAL' in (r['home_team'], r['away_team']):
-        us, them, _, _ = side(r, 'DAL'); now['w' if us > them else 'l' if us < them else 't'] += 1
+KK = ['expectation', 'payoff', 'heartbreak', 'false_hope', 'market']
+for k in KK:   # rank of each team on each part (1 = most miserable; ties share the better rank)
+    for t in T: T[t].setdefault('part_rank', {})[k] = 1 + sum(1 for o in T if T[o]['index_parts'][k] > T[t]['index_parts'][k])
 import itertools
-KK=['expectation','payoff','heartbreak','false_hope']; rk=[]
-for w in itertools.product([0.5,1,2],repeat=4):
-    sc={t:sum(wi*T[t]['index_parts'][k] for wi,k in zip(w,KK)) for t in T}; rk.append(sorted(T,key=lambda t:-sc[t]).index('DAL')+1)
-robust={'weightings':len(rk),'first':rk.count(1),'worst':max(rk)}
+rk = []
+for w in itertools.product([0.5, 1, 2], repeat=len(KK)):
+    sc = {t: sum(wi * T[t]['index_parts'][k] for wi, k in zip(w, KK)) for t in T}; rk.append(sorted(T, key=lambda t: -sc[t]).index('DAL') + 1)
+robust = {'weightings': len(rk), 'first': rk.count(1), 'top3': sum(1 for x in rk if x <= 3), 'worst': max(rk), 'parts': len(KK)}
+rk4 = []   # the v3 four-part check, kept for comparison
+for w in itertools.product([0.5, 1, 2], repeat=4):
+    sc = {t: sum(wi * T[t]['index_parts'][k] for wi, k in zip(w, KK[:4])) for t in T}; rk4.append(sorted(T, key=lambda t: -sc[t]).index('DAL') + 1)
+robust['four_part'] = {'weightings': len(rk4), 'first': rk4.count(1), 'worst': max(rk4)}
+
+# ---- Stakes: which losses cost the most (2000-2025, every game in games.csv) ----
+def thanksgiving(d):   # 4th Thursday of November
+    return d.month == 11 and d.weekday() == 3 and 22 <= d.day <= 28
+def primetime(r):      # kickoff 7:00 pm Eastern or later (nflverse gametime is Eastern): SNF, MNF, TNF, Saturday night, night playoffs
+    return r['gametime'] >= '19:00'
+ST = {t: collections.defaultdict(lambda: [0, 0, 0]) for t in T}   # kind -> [w, l, t]
+for r in G:
+    d = datetime.date.fromisoformat(r['gameday'])
+    for t in (fr(r['home_team']), fr(r['away_team'])):
+        us, them, _, _ = side(r, t); k = 0 if us > them else 1 if us < them else 2
+        kinds = ['all']
+        if r['div_game'] == '1' and r['game_type'] == 'REG': kinds.append('div')
+        if thanksgiving(d): kinds.append('tg')
+        if primetime(r): kinds.append('prime')
+        if r['game_type'] != 'REG': kinds.append('po')
+        for kd in kinds: ST[t][kd][k] += 1
+        if k == 1:   # stakes-weighted loss: 1 + 1 per stake (division, Thanksgiving, primetime) + 2 if it ended the season (playoff loss)
+            ST[t]['wloss'][0] += 1 + ('div' in kinds) + ('tg' in kinds) + ('prime' in kinds) + 2 * ('po' in kinds)
+            ST[t]['bigloss'][0] += len(kinds) > 1
+def wp(x): return (x[0] + x[2] / 2) / max(1, sum(x))
+stakes = {}
+for kd in ('div', 'tg', 'prime', 'po'):
+    elig = [t for t in T if sum(ST[t][kd]) >= (5 if kd == 'tg' else 1)]
+    order = sorted(elig, key=lambda t: wp(ST[t][kd]))   # worst first
+    stakes[kd] = {'dal': ST['DAL'][kd], 'dal_pct': round(wp(ST['DAL'][kd]), 3), 'rank_worst': order.index('DAL') + 1 if 'DAL' in elig else None,
+                  'n': len(elig), 'teams': {t: ST[t][kd] for t in elig},
+                  'games_rank': 1 + sum(1 for t in T if sum(ST[t][kd]) > sum(ST['DAL'][kd]))}
+stakes['wloss'] = {t: ST[t]['wloss'][0] for t in T}; stakes['bigloss'] = {t: ST[t]['bigloss'][0] for t in T}
+stakes['wloss_rank'] = 1 + sum(1 for t in T if stakes['wloss'][t] > stakes['wloss']['DAL'])
+stakes['bigloss_rank'] = 1 + sum(1 for t in T if stakes['bigloss'][t] > stakes['bigloss']['DAL'])
+stakes['dal_losses'] = ST['DAL']['all'][1]
+stakes['dal_tg_games'] = [{'season': int(r['season']), 'date': r['gameday'], 'opp': fr(r['away_team']) if fr(r['home_team']) == 'DAL' else fr(r['home_team']),
+                           'score': '{}-{}'.format(*side(r, 'DAL')[:2]), 'pfr': r['pfr']}
+                          for r in G if 'DAL' in (fr(r['home_team']), fr(r['away_team'])) and thanksgiving(datetime.date.fromisoformat(r['gameday']))]
+# primetime losses, all teams: who loses most in front of the most people
+stakes['prime_losses_rank'] = 1 + sum(1 for t in T if ST[t]['prime'][1] > ST['DAL']['prime'][1])
+
+# ---- Live 2026 (shown separately; not counted in the index) ----
+R26 = [r for r in R if r['season'] == '2026']
+played = [r for r in R26 if r['home_score'] != '']
+def rec26(team, rows):
+    x = [0, 0, 0]
+    for r in rows:
+        if team in (fr(r['home_team']), fr(r['away_team'])):
+            us, them, _, _ = side(r, team); x[0 if us > them else 1 if us < them else 2] += 1
+    return x
+east = ['DAL', 'PHI', 'NYG', 'WAS']
+live = {'through': max(r['gameday'] for r in played) if played else None,
+        'rec': rec26('DAL', [r for r in played if r['game_type'] == 'REG']),
+        'div': rec26('DAL', [r for r in played if r['game_type'] == 'REG' and r['div_game'] == '1']),
+        'east': {t: rec26(t, [r for r in played if r['game_type'] == 'REG']) for t in east},
+        'games': [], 'next': [], 'tg': None}
+for r in R26:
+    if 'DAL' not in (r['home_team'], r['away_team']): continue
+    home = r['home_team'] == 'DAL'; opp = r['away_team'] if home else r['home_team']
+    g = {'week': int(r['week']), 'date': r['gameday'], 'weekday': r['weekday'], 'time': r['gametime'], 'home': home, 'opp': fr(opp), 'pfr': r['pfr'],
+         'div': r['div_game'] == '1', 'prime': primetime(r)}
+    if r['home_score'] != '':
+        us, them, _, _ = side(r, 'DAL'); g['score'] = f'{us}-{them}'; g['res'] = 'W' if us > them else 'L' if us < them else 'T'; live['games'].append(g)
+        if thanksgiving(datetime.date.fromisoformat(r['gameday'])): live['tg'] = g
+    else: live['next'].append(g)
+wt26 = os.path.join(HERE, 'data', 'win_total_2026.json')
+if os.path.exists(wt26): live['line'] = json.load(open(wt26))
+now = {'w': live['rec'][0], 'l': live['rec'][1], 't': live['rec'][2], 'through': live['through']}
 out = {'robust': robust, 'source': 'nflverse/nfldata games.csv (https://github.com/nflverse/nfldata), seasons 2000-2025 complete', 'built': None,
-       'teams': T, 'rank': rank, 'dal_2026': now}
-import datetime; out['built'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+       'teams': T, 'rank': rank, 'dal_2026': now, 'live': live, 'stakes': stakes, 'wt_cover': wt_cover}
+out['built'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
 json.dump(out, open(os.path.join(HERE, 'site', 'data.json'), 'w'), separators=(',', ':'))
 D = T['DAL']
-print('DAL', {k: D[k] for k in D if k not in ('playoff_losses', 'seasons')})
+print('DAL', {k: D[k] for k in D if k not in ('playoff_losses', 'seasons', 'blown', 'market_seasons')})
 print('rank', [(t, T[t]['misery']) for t in rank[:8]])
-for x in D['playoff_losses']: print(x)
+print('robust', robust)
+print('stakes', {k: (v['dal'], v['dal_pct'], v['rank_worst'], v['n'], v['games_rank']) for k, v in stakes.items() if isinstance(v, dict) and 'dal' in v},
+      'wloss_rank', stakes['wloss_rank'], 'bigloss_rank', stakes['bigloss_rank'], 'prime_losses_rank', stakes['prime_losses_rank'])
+print('live', {k: v for k, v in live.items() if k != 'games'})
